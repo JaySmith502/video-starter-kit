@@ -10,14 +10,14 @@ type PageParams = {
 };
 
 type PageProps = {
-  params: PageParams;
+  params: Promise<PageParams>;
 };
 
 export async function generateMetadata(
   { params }: PageProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  const video = await fetchSharedVideo(params.id);
+  const video = await fetchSharedVideo((await params).id);
   if (!video) {
     return {
       title: "Video Not Found",
@@ -81,7 +81,7 @@ export async function generateMetadata(
 }
 
 export default async function SharePage({ params }: PageProps) {
-  const shareId = params.id;
+  const shareId = (await params).id;
   const shareData = await fetchSharedVideo(shareId);
   if (!shareData) {
     return notFound();
